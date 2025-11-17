@@ -1,0 +1,129 @@
+import java.io.*;
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+
+public class Main {
+    public static void main(String[] args) {
+        // Пример использования
+        String fileURL = "https://dl3s5.muzika.fun/aHR0cDovL2YubXAzcG9pc2submV0L21wMy8wMDkvNDkzLzkzMi85NDkzOTMyLm1wMw=="+".mp3";
+
+        String saveDir = "C:\\Users\\Ivaner\\Desktop";
+
+        try {
+            // Создаем директорию для загрузок
+            createDirectoryIfNotExists(saveDir);
+
+            // Загружаем файл с использованием NIO
+            downloadFileNIO(fileURL, saveDir);
+
+            // Или используем IO метод
+            // downloadFileIO(fileURL, saveDir);
+
+        } catch (IOException e) {
+            System.err.println("Ошибка при загрузке файла: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    /**
+     * Метод для загрузки файла с использованием Java NIO (рекомендуемый способ)
+     * @param fileURL URL файла для загрузки
+     * @param saveDir директория для сохранения файла
+     * @throws IOException если произошла ошибка ввода-вывода
+     */
+    public static void downloadFileNIO(String fileURL,String saveDir) throws IOException {
+        // Создаем объект URL из строки
+        URL url = new URL(fileURL);
+
+        // Извлекаем имя файла из URL
+        String fileName = getFileNameFromURL(url);
+
+        String  result = fileName.substring(0,fileName.length()-4);
+
+        // Создаем полный путь для сохранения файла
+        String filePath = saveDir + File.separator + fileName;
+
+        System.out.println("Загрузка файла: " + fileName);
+
+        System.out.println("Сохраняем в: " + filePath);
+
+
+        // Загружаем файл с использованием Files.copy
+        try (InputStream in = url.openStream()) {
+            Files.copy(in, Paths.get(filePath), StandardCopyOption.REPLACE_EXISTING);
+
+        }
+
+        System.out.println("Файл успешно загружен");
+        System.out.println("Пытаемся открыть файл...");
+
+            try{
+                String player ="C:\\Program Files (x86)\\Windows Media Player\\wmplayer.exe";
+                String song ="C:\\Users\\Ivaner\\Desktop \\"+result;
+
+                ProcessBuilder pb = new ProcessBuilder(player,song);
+                pb.start();
+            }catch (IOException e){
+
+            }
+            //ProcessBuilder p = new ProcessBuilder();
+           // //  p.command("","C:\\Users\\Ivaner\\IdeaProjects\\PracticWork 8\\music.mp3 "+fileName);
+
+            //  p.command("C:\\Users\\Ivaner\\IdeaProjects\\PracticWork 8\\music.mp3 "+fileName);
+           // Process file = p.start();
+    }
+    /**
+     * Метод для загрузки файла с использованием Java IO (классический способ)
+     * @param fileURL URL файла для загрузки
+     * @param saveDir директория для сохранения файла
+     * @throws IOException если произошла ошибка ввода-вывода
+     */
+    public static void downloadFileIO(String fileURL,String photo, String saveDir) throws IOException {
+        URL url = new URL(fileURL);
+        String fileName = getFileNameFromURL(url);
+        String filePath = saveDir + File.separator + fileName;
+
+        System.out.println("Загрузка файла (IO метод): " + fileName);
+
+        // Открываем соединение с URL
+        try (InputStream in = url.openStream();
+             FileOutputStream out = new FileOutputStream(filePath)) {
+
+            byte[] buffer = new byte[4096];
+            int bytesRead;
+
+
+            // Читаем данные порциями и записываем в файл
+            while ((bytesRead = in.read(buffer)) != -1) {
+                out.write(buffer, 0, bytesRead);
+            }
+        }
+
+        System.out.println("Файл успешно загружен!");
+    }
+
+    /**
+     * Извлекает имя файла из URL
+     * @param url объект URL
+     * @id739365412 (@return) имя файла
+     */
+    private static String getFileNameFromURL(URL url) {
+        String path = url.getPath();
+        return path.substring(path.lastIndexOf('/') + 1);
+    }
+
+    /**
+     * Создает директорию, если она не существует
+     * @param dirPath путь к директории
+     */
+    private static void createDirectoryIfNotExists(String dirPath) {
+        File directory = new File(dirPath);
+        if (!directory.exists()) {
+            directory.mkdirs();
+            System.out.println("Создана директория: " + dirPath);
+        }
+    }
+
+
+}
